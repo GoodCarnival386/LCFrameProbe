@@ -1,0 +1,10 @@
+modLoader="lowcodefml"
+loaderVersion="[1,)"
+license="MIT"
+[[mods]]
+modId="lcframeprobe"
+version="${version}"
+displayName="LCFrameProbe"
+description="Logs invalid MinecraftServer exception handler ranges during Mixin transformation."
+[[mixins]]
+config="lcframeprobe.mixins.json"

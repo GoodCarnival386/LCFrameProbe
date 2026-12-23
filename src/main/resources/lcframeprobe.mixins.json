@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "minVersion": "0.8.7",
+  "package": "local.lcframeprobe.mixins",
+  "plugin": "local.lcframeprobe.Probe",
+  "mixins": ["ServerMarker"]
+}

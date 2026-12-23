@@ -1,0 +1,42 @@
+plugins { id 'java' }
+
+version = '1.0.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.neoforged.net/releases' }
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+configurations.testImplementation.extendsFrom(configurations.compileOnly)
+dependencies {
+    compileOnly('net.fabricmc:sponge-mixin:0.16.4+mixin.0.8.7') { transitive = false }
+    compileOnly 'org.ow2.asm:asm-tree:9.10.1'
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.add('-proc:none')
+    options.encoding = 'UTF-8'
+}
+processResources {
+    inputs.property('version', project.version)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(version: project.version) }
+}
+jar { from('LICENSE') }
+test { useJUnitPlatform() }
+
+tasks.register('smoke', JavaExec) {
+    group = 'verification'
+    description = 'Inspect a local NeoForge client jar and reproduce a detached handler label in memory.'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'Smoke'
+    def client = providers.gradleProperty('clientJar')
+    doFirst {
+        if (!client.present || !file(client.get()).isFile()) throw new GradleException('Supply -PclientJar=/path/to/neoforge-21.1.268-client.jar')
+        args file(client.get()).absolutePath
+    }
+}
